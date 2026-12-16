@@ -60,8 +60,7 @@ fn render_header(frame: &mut Frame, area: Rect, app: &App) {
         )
     };
 
-    let dot = if theme::unicode() { "●" } else { "*" };
-    let mut line1 = vec![
+    let line1 = vec![
         Span::styled(
             "KIRIN",
             Style::new()
@@ -70,19 +69,13 @@ fn render_header(frame: &mut Frame, area: Rect, app: &App) {
         ),
         Span::styled("  TERMINAL DOWNLOAD MANAGER", theme::dim()),
     ];
-    if area.width > 70 {
-        line1.push(Span::styled(
-            format!("   {}", app.config.resolved_directory().display()),
-            Style::new().fg(color::border()),
-        ));
-    }
+    
     frame.render_widget(
         Paragraph::new(Line::from(line1)).style(theme::base()),
         Rect::new(area.x, area.y, area.width, 1),
     );
 
-    let right = format!("{dot} {status_text}   v{VERSION}");
-    render_right(frame, Rect::new(area.x, area.y, area.width, 1), &right, status_style);
+    render_right(frame, Rect::new(area.x, area.y, area.width, 1), &status_text, status_style);
 
     if area.height > 1 {
         let mut engines: Vec<Span<'static>> = Vec::new();
@@ -97,11 +90,7 @@ fn render_header(frame: &mut Frame, area: Rect, app: &App) {
             };
             let selected = kind == app.backend;
             engines.push(Span::styled(
-                format!(
-                    "{} {}",
-                    kind.name(),
-                    label
-                ),
+                format!("{} {}", kind.name(), label),
                 if selected {
                     style.add_modifier(Modifier::BOLD)
                 } else {
@@ -184,7 +173,6 @@ fn render_footer(frame: &mut Frame, area: Rect, app: &App, compact: bool) {
         area,
     );
 
-    // The context indicator sits on the right of the first hint line.
     let context = match app.focus {
         crate::state::Focus::Url => "typing URL",
         crate::state::Focus::Queue => "queue focus",
