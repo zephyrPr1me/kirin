@@ -60,21 +60,21 @@ impl DownloadBackend for Aria2Backend {
                 &spec.settings.connections.to_string(),
             ])
             .args(["--min-split-size", "1M"])
-            .args([
-                "--continue",
-                if spec.resume { "true" } else { "false" },
-            ])
+            .arg(format!(
+                "--continue={}",
+                if spec.resume { "true" } else { "false" }
+            ))
             .args(["--max-tries", &spec.settings.retries.to_string()])
             .args([
                 "--retry-wait",
                 &spec.settings.retry_delay_secs.to_string(),
             ])
-            .args(["--auto-file-renaming", "false"])
+            .arg("--auto-file-renaming=false")
             .args(["--file-allocation", "none"])
-            .args([
-                "--allow-overwrite",
-                if spec.overwrite { "true" } else { "false" },
-            ])
+            .arg(format!(
+                "--allow-overwrite={}",
+                if spec.overwrite { "true" } else { "false" }
+            ))
             .arg("--summary-interval=1");
 
         if let Some(limit) = spec.settings.speed_limit_bps.filter(|l| *l > 0) {
@@ -94,17 +94,20 @@ impl DownloadBackend for Aria2Backend {
 pub fn daemon_plan(binary: &Path, port: u16, secret: &str) -> CommandPlan {
     CommandPlan::new(binary)
         .arg("--no-conf")
-        .args(["--enable-rpc", "true"])
-        .args(["--rpc-listen-all", "false"])
+        .arg("--enable-rpc=true")
+        .arg("--rpc-listen-all=false")
         .args(["--rpc-listen-port", &port.to_string()])
         .args(["--rpc-secret", secret])
-        .args(["--rpc-allow-origin-all", "false"])
-        .args(["--stop-with-process", &std::process::id().to_string()])
+        .arg("--rpc-allow-origin-all=false")
+        .arg(format!(
+            "--stop-with-process={}",
+            std::process::id()
+        ))
         .args(["--summary-interval", "0"])
         .args(["--console-log-level", "warn"])
         .args(["--file-allocation", "none"])
         .args(["--auto-save-interval", "0"])
-        .args(["--quiet", "true"])
+        .arg("--quiet=true")
 }
 
 /// The per-download options passed to `aria2.addUri`.
@@ -509,11 +512,12 @@ mod tests {
     fn daemon_is_loopback_only() {
         let plan = daemon_plan(Path::new("/usr/bin/aria2c"), 6811, "s3cret");
         let joined = plan.args.join(" ");
-        assert!(joined.contains("--rpc-listen-all false"));
+        assert!(joined.contains("--rpc-listen-all=false"));
         assert!(joined.contains("--rpc-listen-port 6811"));
         assert!(joined.contains("--rpc-secret s3cret"));
-        assert!(joined.contains("--stop-with-process"));
-        assert!(joined.contains("--enable-rpc true"));
+        assert!(joined.contains("--stop-with-process="));
+        assert!(joined.contains("--enable-rpc=true"));
+        assert!(joined.contains("--quiet=true"));
     }
 
     #[test]
@@ -549,6 +553,8 @@ mod tests {
         let joined = plan.args.join(" ");
         assert!(joined.contains("--split 8"));
         assert!(joined.contains("--max-connection-per-server 8"));
+        assert!(joined.contains("--continue=true"));
+        assert!(joined.contains("--allow-overwrite=false"));
         assert!(joined.contains("--checksum sha-256=abcdef"));
         assert!(!joined.contains("--enable-rpc"));
         assert!(joined.ends_with("https://example.com/big.iso"));

@@ -70,11 +70,11 @@ fn aria2_plan_is_a_private_rpc_daemon() {
         _ => panic!("aria2 must be an RPC plan"),
     };
     let args = daemon.args.join(" ");
-    assert!(args.contains("--enable-rpc true"));
-    assert!(args.contains("--rpc-listen-all false"));
+    assert!(args.contains("--enable-rpc=true"));
+    assert!(args.contains("--rpc-listen-all=false"));
     assert!(args.contains(&format!("--rpc-listen-port {port}")));
     assert!(args.contains(&format!("--rpc-secret {secret}")));
-    assert!(args.contains("--stop-with-process"));
+    assert!(args.contains("--stop-with-process="));
     assert_ne!(port, 0);
 
     assert_eq!(options.get("split").unwrap(), "6");
@@ -102,8 +102,8 @@ fn convert_checksums_to_aria2_spelling() {
 fn daemon_never_listens_publicly() {
     let plan = daemon_plan(&PathBuf::from("aria2c"), 6811, "s3cret");
     let args = plan.args.join(" ");
-    assert!(args.contains("--rpc-listen-all false"));
-    assert!(!args.contains("--rpc-listen-all true"));
+    assert!(args.contains("--rpc-listen-all=false"));
+    assert!(!args.contains("--rpc-listen-all=true"));
     assert!(args.contains("--rpc-secret s3cret"));
 }
 
