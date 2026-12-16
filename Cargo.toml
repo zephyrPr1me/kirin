@@ -1,0 +1,45 @@
+[package]
+name = "kirin"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "KIRIN — a high-performance terminal download manager for aria2c and Hydra"
+license = "MIT"
+repository = "https://github.com/kirin-tui/kirin"
+readme = "README.md"
+keywords = ["tui", "download", "aria2", "hydra", "ratatui"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+chrono = { version = "0.4", features = ["serde"] }
+color-eyre = "0.6"
+crossterm = { version = "0.29", features = ["event-stream"] }
+directories = "6"
+fs2 = "0.4"
+futures = "0.3"
+getrandom = "0.3"
+ratatui = "0.30"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+toml = "0.9"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+unicode-width = "0.2"
+url = "2"
+which = "8"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+opt-level = 3
